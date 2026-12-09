@@ -7,6 +7,8 @@ Live conditions, a 24-hour trend chart and a 7-day outlook from
 [Open-Meteo](https://open-meteo.com/), deployed on **Cloud Run**, with saved cities and
 search history in **Firestore** and forecast exports in **Cloud Storage**.
 
+![Skyline Weather dashboard](docs/dashboard.jpg)
+
 **Live demo:** <https://weather-info-325944453813.us-central1.run.app>
 **Health:** <https://weather-info-325944453813.us-central1.run.app/health>
 

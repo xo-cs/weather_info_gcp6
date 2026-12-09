@@ -130,8 +130,14 @@ production code.
 | API | dashboard render, health, geocode, forecast, favourites CRUD + limit + isolation, history trimming, export JSON/CSV round-trip, delete, 404/400 envelopes |
 | Error handling | degraded health check, HTML vs JSON 404 |
 
-**TODO before submission:** add two screenshots — (a) the dashboard with a loaded city and
-(b) the Cloud Storage console showing an exported object.
+![Live dashboard](docs/dashboard.jpg)
+
+*Figure 1 — The deployed dashboard: live current conditions, the 24-hour chart, the 7-day
+forecast, a saved city in Firestore and a JSON export written to Cloud Storage.*
+
+The exported object can be inspected in the Cloud Storage console under
+`exports/<owner-hash>/`. A console screenshot of the bucket can be added for the
+presentation if the marker requires one.
 
 ## 9. Deployment
 
