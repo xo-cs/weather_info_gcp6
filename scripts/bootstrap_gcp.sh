@@ -36,6 +36,15 @@ echo "==> Bucket:   gs://$BUCKET"
 
 gcloud config set project "$PROJECT_ID" >/dev/null
 
+ACTIVE_ACCOUNT="$(gcloud config get-value account 2>/dev/null || true)"
+if [[ "$ACTIVE_ACCOUNT" == *"@"* && "$ACTIVE_ACCOUNT" != *"gserviceaccount.com" ]]; then
+  echo "==> Ensuring $ACTIVE_ACCOUNT can consume project services"
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+    --member="user:$ACTIVE_ACCOUNT" \
+    --role="roles/serviceusage.serviceUsageConsumer" \
+    --quiet >/dev/null 2>&1 || true
+fi
+
 echo "==> Enabling APIs (this can take a minute)"
 gcloud services enable \
   run.googleapis.com \
@@ -43,6 +52,9 @@ gcloud services enable \
   storage.googleapis.com \
   cloudbuild.googleapis.com \
   artifactregistry.googleapis.com
+
+echo "==> Waiting 30s for API + IAM propagation"
+sleep 30
 
 echo "==> Firestore (Native mode)"
 if ! gcloud firestore databases describe --database="(default)" >/dev/null 2>&1; then
@@ -92,6 +104,29 @@ gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
   --member="serviceAccount:$SA_EMAIL" \
   --role="roles/storage.objectAdmin" >/dev/null
 
+# New projects do not give the default build identity enough permissions for
+# `gcloud run deploy --source`. Cloud Build runs as the Compute Engine default
+# service account unless a build service account is specified.
+echo "==> Build permissions (Cloud Build default identity)"
+PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
+BUILD_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
+
+if gcloud iam service-accounts describe "$BUILD_SA" --project "$PROJECT_ID" >/dev/null 2>&1; then
+  for ROLE in \
+    roles/cloudbuild.builds.builder \
+    roles/run.builder \
+    roles/artifactregistry.writer \
+    roles/logging.logWriter; do
+    gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+      --member="serviceAccount:$BUILD_SA" \
+      --role="$ROLE" \
+      --quiet >/dev/null
+    echo "    granted $ROLE"
+  done
+else
+  echo "    $BUILD_SA not found; skipping (Cloud Build will use the project default)."
+fi
+
 echo "==> Signing key for the owner cookie"
 if [[ ! -f "$SECRETS_FILE" ]]; then
   {
@@ -105,6 +140,9 @@ else
 fi
 # shellcheck disable=SC1090
 source "$SECRETS_FILE"
+
+echo "==> Waiting 20s for IAM grants to propagate"
+sleep 20
 
 echo "==> Building and deploying to Cloud Run (this can take 2-4 minutes)"
 gcloud run deploy "$SERVICE" \

@@ -268,6 +268,7 @@ exports. Firestore and Cloud Storage are regional (`us-central1`).
 | Favourites reset after deploy | `.env.deploy` was deleted, so `SECRET_KEY` changed |
 | Weather requests return 504 | Open-Meteo slow; retry, or raise `WEATHER_HTTP_TIMEOUT` |
 | `gcloud: command not found` | `brew install --cask google-cloud-sdk` |
+| `PERMISSION_DENIED: Build failed because the default service account…` | New projects lack build permissions. Run `./scripts/bootstrap_gcp.sh` again (it now grants `cloudbuild.builds.builder`, `run.builder`, `artifactregistry.writer`) and wait ~2 min for propagation |
 
 ---
 
