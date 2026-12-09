@@ -270,6 +270,7 @@ exports. Firestore and Cloud Storage are regional (`us-central1`).
 | `Missing required configuration: …` | `.env` is incomplete; copy `.env.example` |
 | `403 Permission denied` from Firestore | The identity running the app lacks `roles/datastore.user` |
 | `404 The database (default) does not exist` | Run the bootstrap script (creates Firestore) |
+| `/health` reports `cloud_storage: unavailable` but exports work | The probe lists objects, which only needs `roles/storage.objectAdmin` on the bucket; bucket metadata reads (`storage.buckets.get`) are not required. If the probe still fails, confirm `EXPORT_BUCKET` matches the bucket name and the runtime service account holds `roles/storage.objectAdmin` on it |
 | Favourites reset after deploy | `.env.deploy` was deleted, so `SECRET_KEY` changed |
 | Weather requests return 504 | Open-Meteo slow; retry, or raise `WEATHER_HTTP_TIMEOUT` |
 | `gcloud: command not found` | `brew install --cask google-cloud-sdk` |

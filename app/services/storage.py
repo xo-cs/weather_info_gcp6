@@ -118,8 +118,16 @@ class ExportStorage:
             raise DependencyUnavailable("Could not remove the export from Cloud Storage.") from exc
 
     def ping(self) -> bool:
+        """Check the permission the app actually needs: object listing.
+
+        Bucket.exists() performs a storage.buckets.get metadata call, which the
+        runtime service account intentionally does not have (it only holds
+        object permissions). Listing one object verifies the same credentials
+        the export routes use without requiring extra IAM.
+        """
         try:
-            return bool(self._bucket.exists())
+            next(iter(self._bucket.list_blobs(max_results=1, timeout=5.0)), None)
+            return True
         except Exception:
             logger.warning("Cloud Storage health check failed", exc_info=True)
             return False
