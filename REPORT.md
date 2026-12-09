@@ -4,7 +4,7 @@
 **Project title:** Weather Information Application (project list item 6)
 **Author:** Khurshid Ortikov
 **Repository:** <https://github.com/xo-cs/weather_info_gcp6>
-**Live URL:** `TODO: paste Cloud Run URL after deployment`
+**Live URL:** <https://weather-info-325944453813.us-central1.run.app>
 
 ---
 
@@ -86,7 +86,7 @@ Flask (gunicorn) on Cloud Run
 | --- | --- | --- |
 | **Firestore (Native)** | Favourites, history, export metadata | Database in `us-central1`; documents nested under a hashed owner id |
 | **Cloud Storage** | JSON/CSV forecast exports | Bucket `PROJECT_ID-weather-exports`, uniform access, 30-day lifecycle delete |
-| **Cloud Run** | Hosts the container | 512 MiB, 1 vCPU, scales 0 → 3, public HTTPS, `/healthz` probe |
+| **Cloud Run** | Hosts the container | 512 MiB, 1 vCPU, scales 0 → 3, public HTTPS, `/health` probe |
 | **Cloud Build / Artifact Registry** | Container build for `gcloud run deploy --source .` | Enabled by the bootstrap script |
 
 **Least privilege.** The runtime uses a dedicated `weather-app` service account with only
@@ -140,7 +140,7 @@ production code.
 gcloud auth login
 gcloud auth application-default login
 ./scripts/bootstrap_gcp.sh YOUR_PROJECT_ID us-central1
-# → https://weather-info-xxxx.us-central1.run.app
+# → https://weather-info-325944453813.us-central1.run.app
 
 # later, code changes only
 ./scripts/deploy.sh YOUR_PROJECT_ID us-central1

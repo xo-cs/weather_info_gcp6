@@ -18,7 +18,7 @@ def test_dashboard_page_renders(client):
 
 
 def test_health_reports_dependencies(client):
-    response = client.get("/healthz")
+    response = client.get("/health")
 
     assert response.status_code == 200
     payload = response.get_json()
@@ -29,7 +29,7 @@ def test_health_reports_dependencies(client):
 def test_health_degrades_when_firestore_is_down(client, repository, monkeypatch):
     monkeypatch.setattr(repository, "ping", lambda: False)
 
-    response = client.get("/healthz")
+    response = client.get("/health")
 
     assert response.status_code == 503
     assert response.get_json()["checks"]["firestore"] == "unavailable"
@@ -240,3 +240,10 @@ def test_unknown_page_returns_html_404(client):
 
     assert response.status_code == 404
     assert b"Back to the dashboard" in response.data
+
+
+def test_health_alias_with_trailing_slash(client):
+    # /healthz (no slash) is intercepted by Cloud Run's frontend; /healthz/ is not.
+    response = client.get("/healthz/")
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "ok"

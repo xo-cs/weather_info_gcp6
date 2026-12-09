@@ -7,8 +7,15 @@ from flask import Blueprint, current_app, jsonify
 health_bp = Blueprint("health", __name__)
 
 
-@health_bp.get("/healthz")
-def healthz():
+@health_bp.get("/health")
+@health_bp.get("/healthz/")
+def health():
+    """Health probe.
+
+    Cloud Run's frontend reserves paths ending in "z", so the canonical route is
+    /health. The trailing-slash alias is kept for tooling that expects /healthz/
+    (with the slash it is no longer an exact reserved path).
+    """
     repository = current_app.extensions["repository"]
     storage = current_app.extensions["export_storage"]
     firestore_ok = repository.ping()

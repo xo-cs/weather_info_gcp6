@@ -165,7 +165,7 @@ cat <<EOF
 Deployed successfully.
 
   URL:    $URL
-  Health: $URL/healthz
+  Health: $URL/health
 
 Useful follow-ups:
   gcloud run services logs read $SERVICE --region $REGION --limit 50

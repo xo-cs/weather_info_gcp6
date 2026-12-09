@@ -69,7 +69,7 @@ class DependencyUnavailable(AppError):
 
 
 def wants_json() -> bool:
-    if request.path.startswith("/api/") or request.path == "/healthz":
+    if request.path.startswith("/api/") or request.path in {"/health", "/healthz/"}:
         return True
     best = request.accept_mimetypes.best
     return bool(best and best == "application/json")

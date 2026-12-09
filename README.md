@@ -7,6 +7,9 @@ Live conditions, a 24-hour trend chart and a 7-day outlook from
 [Open-Meteo](https://open-meteo.com/), deployed on **Cloud Run**, with saved cities and
 search history in **Firestore** and forecast exports in **Cloud Storage**.
 
+**Live demo:** <https://weather-info-325944453813.us-central1.run.app>
+**Health:** <https://weather-info-325944453813.us-central1.run.app/health>
+
 ---
 
 ## 1. Requirement coverage
@@ -173,7 +176,7 @@ The app refuses to boot if a required value is missing, and says which one.
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/` | Dashboard |
-| `GET` | `/healthz` | Cloud Run probe; reports Firestore + Storage status |
+| `GET` | `/health` | Health probe; reports Firestore + Storage status (`/healthz/` alias) |
 | `GET` | `/api/geocode?q=` | City lookup (max 8 results) |
 | `GET` | `/api/weather?lat=&lon=&unit=&name=&country=&admin1=` | Normalised forecast |
 | `GET` | `/api/favorites` | Saved cities for this browser |
@@ -268,6 +271,7 @@ exports. Firestore and Cloud Storage are regional (`us-central1`).
 | Favourites reset after deploy | `.env.deploy` was deleted, so `SECRET_KEY` changed |
 | Weather requests return 504 | Open-Meteo slow; retry, or raise `WEATHER_HTTP_TIMEOUT` |
 | `gcloud: command not found` | `brew install --cask google-cloud-sdk` |
+| `/healthz` returns Google's HTML 404, no request log | Cloud Run's frontend reserves exact paths ending in `z`. Use `/health` (this app's canonical route) or `/healthz/` |
 | `PERMISSION_DENIED: Build failed because the default service account…` | New projects lack build permissions. Run `./scripts/bootstrap_gcp.sh` again (it now grants `cloudbuild.builds.builder`, `run.builder`, `artifactregistry.writer`) and wait ~2 min for propagation |
 
 ---
