@@ -2,31 +2,19 @@
 {% block title %}Skyline Weather · Live conditions & 7-day forecast{% endblock %}
 
 {% block content %}
-<div class="aurora" aria-hidden="true">
-  <span class="aurora-blob blob-a"></span>
-  <span class="aurora-blob blob-b"></span>
-  <span class="aurora-blob blob-c"></span>
-</div>
-
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="{{ url_for('pages.index') }}">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
-          <circle cx="9" cy="9" r="3.4" fill="url(#brandGrad)"/>
-          <path d="M6.5 18h10a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6-.8A3.9 3.9 0 0 0 6.5 18z" fill="#eaf1ff"/>
-          <defs>
-            <linearGradient id="brandGrad" x1="6" y1="6" x2="12" y2="12">
-              <stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#a78bfa"/>
-            </linearGradient>
-          </defs>
+          <circle cx="9" cy="9" r="3.4" fill="var(--accent)"/>
+          <path d="M6.5 18h10a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6-.8A3.9 3.9 0 0 0 6.5 18z" fill="var(--text)"/>
         </svg>
       </span>
       <span class="brand-text">Skyline<span class="brand-sub">weather</span></span>
     </a>
 
     <div class="topbar-actions">
-      <span class="pill-badge">Firestore · Cloud Storage</span>
       <div class="unit-toggle" role="group" aria-label="Temperature unit">
         <button type="button" data-unit="metric" class="is-active" aria-pressed="true">°C</button>
         <button type="button" data-unit="imperial" aria-pressed="false">°F</button>
@@ -42,11 +30,10 @@
 
 <main class="shell">
   <section class="hero">
-    <p class="eyebrow">Open-Meteo · Cloud Run · Firestore · Cloud Storage</p>
-    <h1>Weather that follows <span class="grad">you</span>.</h1>
+    <h1>Weather that follows <span class="accent">you</span>.</h1>
     <p class="hero-sub">
       Search any city for live conditions, a 24-hour trend and a 7-day outlook.
-      Save the places you care about and export a snapshot to your own cloud bucket.
+      Save the places you care about and export a snapshot whenever you need one.
     </p>
 
     <form class="search" id="search-form" role="search" autocomplete="off">
@@ -86,8 +73,7 @@
     <div class="placeholder-art" aria-hidden="true">🌤️</div>
     <h2>Pick a city to see the sky</h2>
     <p>
-      Forecasts are cached for five minutes, saved cities live in Firestore,
-      and exports are written to Cloud Storage.
+      Forecasts refresh every five minutes. Saved cities and exports stay with this browser.
     </p>
   </section>
 
@@ -151,7 +137,7 @@
       <div class="panel-head">
         <div>
           <h2>Saved cities</h2>
-          <p>Stored per browser in Firestore</p>
+          <p>Saved per browser</p>
         </div>
         <span class="counter" id="favorites-count">0/{{ max_favorites }}</span>
       </div>
@@ -163,7 +149,7 @@
       <div class="panel-head">
         <div>
           <h2>Cloud exports</h2>
-          <p>JSON or CSV written to Cloud Storage</p>
+          <p>Download a JSON or CSV snapshot</p>
         </div>
         <div class="export-actions">
           <button type="button" class="btn-ghost" id="export-json" disabled>JSON</button>
@@ -171,7 +157,7 @@
         </div>
       </div>
       <div class="export-list" id="exports-list"></div>
-      <p class="empty-note" id="exports-empty">Load a city, then export a snapshot to your bucket.</p>
+      <p class="empty-note" id="exports-empty">Load a city, then create a snapshot.</p>
     </section>
   </div>
 

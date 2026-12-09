@@ -114,6 +114,41 @@
     return kb < 1024 ? `${kb.toFixed(1)} KB` : `${(kb / 1024).toFixed(1)} MB`;
   }
 
+  /* -------------------------------------------------------------- sky theme */
+
+  function skyFor(current) {
+    const code = Number(current?.weather_code);
+    const day = current?.is_day !== false;
+    let sky = "overcast";
+    if (code === 0) sky = "clear";
+    else if (code === 1 || code === 2) sky = "partly";
+    else if (code === 3) sky = "overcast";
+    else if (code === 45 || code === 48) sky = "fog";
+    else if ((code >= 51 && code <= 57) || code === 77) sky = "drizzle";
+    else if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) sky = "rain";
+    else if ((code >= 71 && code <= 75) || (code >= 85 && code <= 86)) sky = "snow";
+    else if (code >= 95) sky = "thunder";
+    if (!day && (sky === "clear" || sky === "partly")) return "night";
+    return sky;
+  }
+
+  function withAlpha(color, alpha) {
+    const hex = String(color).replace("#", "");
+    if (!/^[0-9a-f]{6}$/i.test(hex)) return color;
+    const value = parseInt(hex, 16);
+    return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
+  }
+
+  function applySky(current) {
+    const sky = skyFor(current);
+    if (document.body.dataset.sky === sky) return;
+    document.body.dataset.sky = sky;
+    const meta = $("theme-color");
+    const background = getComputedStyle(document.body).getPropertyValue("--bg").trim();
+    if (meta && background) meta.setAttribute("content", background);
+  }
+
+
   function uvLabel(value) {
     const uv = Number(value);
     if (!Number.isFinite(uv)) return "UV forecast";
@@ -317,7 +352,7 @@
     const units = data.units || {};
     const daily = data.daily || [];
 
-    document.body.classList.toggle("theme-night", !current.is_day);
+    applySky(current);
 
     els.cityName.textContent = data.location?.name || "Selected location";
     els.cityCountry.textContent = placeSubtitle(
@@ -416,9 +451,9 @@
 
     const canvas = els.chartCanvas;
     const context = canvas.getContext("2d");
-    const gradient = context.createLinearGradient(0, 0, 0, canvas.clientHeight || 300);
-    gradient.addColorStop(0, "rgba(125, 211, 252, 0.32)");
-    gradient.addColorStop(1, "rgba(125, 211, 252, 0)");
+    const theme = getComputedStyle(document.body);
+    const accent = theme.getPropertyValue("--accent").trim() || "#c3ccd6";
+    const textColor = theme.getPropertyValue("--text").trim() || "#e8edf3";
 
     state.chart = new Chart(context, {
       type: "line",
@@ -428,8 +463,8 @@
           {
             label: `Temperature (${units.temperature || "°C"})`,
             data: temps,
-            borderColor: "#7dd3fc",
-            backgroundColor: gradient,
+            borderColor: accent,
+            backgroundColor: withAlpha(accent, 0.14),
             borderWidth: 2.5,
             fill: true,
             tension: 0.35,
@@ -441,8 +476,8 @@
             label: "Rain chance (%)",
             data: rain,
             type: "bar",
-            backgroundColor: "rgba(167, 139, 250, 0.28)",
-            hoverBackgroundColor: "rgba(167, 139, 250, 0.45)",
+            backgroundColor: withAlpha(accent, 0.22),
+            hoverBackgroundColor: withAlpha(accent, 0.38),
             borderRadius: 5,
             maxBarThickness: 14,
             yAxisID: "y1",
@@ -456,12 +491,12 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "rgba(9, 15, 27, 0.96)",
-            borderColor: "rgba(255,255,255,0.14)",
+            backgroundColor: "rgba(10, 12, 16, 0.94)",
+            borderColor: withAlpha(textColor, 0.18),
             borderWidth: 1,
             padding: 10,
-            titleColor: "#eaf1ff",
-            bodyColor: "#93a4c1",
+            titleColor: textColor,
+            bodyColor: withAlpha(textColor, 0.7),
             callbacks: {
               label: (item) =>
                 item.dataset.yAxisID === "y1"
@@ -473,13 +508,17 @@
         scales: {
           x: {
             grid: { display: false },
-            ticks: { color: "#66799a", maxTicksLimit: 8, font: { size: 10 } },
+            ticks: {
+              color: withAlpha(textColor, 0.48),
+              maxTicksLimit: 8,
+              font: { size: 10 },
+            },
           },
           y: {
             position: "left",
-            grid: { color: "rgba(255,255,255,0.06)" },
+            grid: { color: withAlpha(textColor, 0.08) },
             ticks: {
-              color: "#66799a",
+              color: withAlpha(textColor, 0.48),
               font: { size: 10 },
               callback: (value) => `${value}${units.temperature || ""}`,
             },
@@ -490,7 +529,7 @@
             max: 100,
             grid: { display: false },
             ticks: {
-              color: "#66799a",
+              color: withAlpha(textColor, 0.48),
               font: { size: 10 },
               callback: (value) => `${value}%`,
             },
