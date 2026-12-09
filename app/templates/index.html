@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Skyline Weather · Live conditions & 7-day forecast{% endblock %}
+
+{% block content %}
+<div class="aurora" aria-hidden="true">
+  <span class="aurora-blob blob-a"></span>
+  <span class="aurora-blob blob-b"></span>
+  <span class="aurora-blob blob-c"></span>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('pages.index') }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+          <circle cx="9" cy="9" r="3.4" fill="url(#brandGrad)"/>
+          <path d="M6.5 18h10a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6-.8A3.9 3.9 0 0 0 6.5 18z" fill="#eaf1ff"/>
+          <defs>
+            <linearGradient id="brandGrad" x1="6" y1="6" x2="12" y2="12">
+              <stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span class="brand-text">Skyline<span class="brand-sub">weather</span></span>
+    </a>
+
+    <div class="topbar-actions">
+      <span class="pill-badge">Firestore · Cloud Storage</span>
+      <div class="unit-toggle" role="group" aria-label="Temperature unit">
+        <button type="button" data-unit="metric" class="is-active" aria-pressed="true">°C</button>
+        <button type="button" data-unit="imperial" aria-pressed="false">°F</button>
+      </div>
+      <a class="icon-link" href="https://github.com/xo-cs/weather_info_gcp6" target="_blank" rel="noopener" aria-label="Source code on GitHub">
+        <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hero">
+    <p class="eyebrow">Open-Meteo · Cloud Run · Firestore · Cloud Storage</p>
+    <h1>Weather that follows <span class="grad">you</span>.</h1>
+    <p class="hero-sub">
+      Search any city for live conditions, a 24-hour trend and a 7-day outlook.
+      Save the places you care about and export a snapshot to your own cloud bucket.
+    </p>
+
+    <form class="search" id="search-form" role="search" autocomplete="off">
+      <span class="search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+      </span>
+      <input
+        id="search-input"
+        name="q"
+        type="search"
+        placeholder="Search a city, e.g. Tashkent"
+        aria-label="Search for a city"
+        aria-autocomplete="list"
+        aria-controls="suggestions"
+        maxlength="80"
+        required
+      >
+      <button type="submit" class="btn-primary" id="search-submit">Search</button>
+      <div class="suggestions" id="suggestions" role="listbox" aria-label="City suggestions" hidden></div>
+    </form>
+
+    <div class="quick-row">
+      <span class="quick-label">Try</span>
+      <div class="quick-cities" id="quick-cities">
+        <button type="button" class="chip" data-city="Tashkent">Tashkent</button>
+        <button type="button" class="chip" data-city="Samarkand">Samarkand</button>
+        <button type="button" class="chip" data-city="London">London</button>
+        <button type="button" class="chip" data-city="Tokyo">Tokyo</button>
+        <button type="button" class="chip" data-city="New York">New York</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="weather-placeholder" class="placeholder">
+    <div class="placeholder-art" aria-hidden="true">🌤️</div>
+    <h2>Pick a city to see the sky</h2>
+    <p>
+      Forecasts are cached for five minutes, saved cities live in Firestore,
+      and exports are written to Cloud Storage.
+    </p>
+  </section>
+
+  <div id="weather-content" class="weather-content" hidden>
+    <div class="progress" id="progress" hidden></div>
+
+    <section class="current-card" id="current-card" aria-live="polite">
+      <div class="current-top">
+        <div class="current-id">
+          <p class="eyebrow">Current conditions</p>
+          <h2 class="city-line">
+            <span id="city-name">—</span>
+            <span class="country" id="city-country"></span>
+          </h2>
+          <p class="local-time" id="local-time"></p>
+        </div>
+        <button type="button" class="icon-btn" id="favorite-toggle" aria-pressed="false" title="Save this city">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3.6 2.6 5.3 5.8.85-4.2 4.1 1 5.8-5.2-2.75L6.8 19.65l1-5.8-4.2-4.1 5.8-.85L12 3.6z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="current-body">
+        <div class="temp-block">
+          <div class="weather-icon" id="current-icon" aria-hidden="true">☀️</div>
+          <div class="temp">
+            <span id="current-temp">—</span><span class="deg" id="current-unit">°C</span>
+          </div>
+          <p class="desc" id="current-desc">—</p>
+          <p class="feels" id="current-feels"></p>
+        </div>
+        <div class="metric-grid" id="metric-grid"></div>
+      </div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Next 24 hours</h2>
+          <p>Temperature and chance of precipitation</p>
+        </div>
+        <span class="panel-tag" id="chart-tag">—</span>
+      </div>
+      <div class="chart-wrap"><canvas id="hourly-chart" aria-label="24-hour temperature and precipitation chart" role="img"></canvas></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>7-day forecast</h2>
+          <p>Daily highs, lows and precipitation</p>
+        </div>
+      </div>
+      <div class="daily-grid" id="daily-grid"></div>
+    </section>
+  </div>
+
+  <div class="split">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Saved cities</h2>
+          <p>Stored per browser in Firestore</p>
+        </div>
+        <span class="counter" id="favorites-count">0/{{ max_favorites }}</span>
+      </div>
+      <div class="fav-grid" id="favorites-grid"></div>
+      <p class="empty-note" id="favorites-empty">No saved cities yet. Search a city and hit the star.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Cloud exports</h2>
+          <p>JSON or CSV written to Cloud Storage</p>
+        </div>
+        <div class="export-actions">
+          <button type="button" class="btn-ghost" id="export-json" disabled>JSON</button>
+          <button type="button" class="btn-ghost" id="export-csv" disabled>CSV</button>
+        </div>
+      </div>
+      <div class="export-list" id="exports-list"></div>
+      <p class="empty-note" id="exports-empty">Load a city, then export a snapshot to your bucket.</p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Recent searches</h2>
+        <p>Your last lookups in this browser</p>
+      </div>
+    </div>
+    <div class="history-row" id="history-list"></div>
+    <p class="empty-note" id="history-empty">Searches you run will show up here.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Skyline Weather · Google Cloud Programming 6</span>
+  <span class="dot">·</span>
+  <a href="https://open-meteo.com/" target="_blank" rel="noopener">Data: Open-Meteo</a>
+  <span class="dot">·</span>
+  <a href="/healthz">Health</a>
+</footer>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+{% endblock %}
