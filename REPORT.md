@@ -13,8 +13,10 @@
 Skyline Weather is a web application that displays current weather and a seven-day forecast
 for any city in the world. Weather data comes from the public Open-Meteo API. The app runs on
 Google Cloud Run, stores each visitor's saved cities and search history in Firestore, and
-writes downloadable forecast exports to Cloud Storage. The project demonstrates a complete
-cloud development workflow: a Python/Flask service, two managed Google Cloud services, input
+writes downloadable forecast exports to Cloud Storage. Beyond the basic requirements, the
+interface repaints itself to match the sky of the selected city — a sunny city turns the page
+warm and gold, drizzle turns it blue-grey, night turns it indigo. The project demonstrates a
+complete cloud workflow: a Python/Flask service, two managed Google Cloud services, input
 validation, exception handling, automated tests and container-based deployment.
 
 ## 2. Objectives
@@ -33,7 +35,7 @@ validation, exception handling, automated tests and container-based deployment.
 | Python primary language | Flask 3.1, 100% Python server | `app/`, `wsgi.py` |
 | ≥ 1 GCP service | Firestore + Cloud Storage + Cloud Run | `app/repositories/firestore_repo.py`, `app/services/storage.py` |
 | Simple web interface | Bootstrap 5, custom CSS, Chart.js | `app/templates/`, `app/static/` |
-| ≥ 3 features | 8 features (search, current, hourly chart, 7-day, favourites, history, unit toggle, cloud export) | section 4 |
+| ≥ 3 features | 9 features (search, current, hourly chart, 7-day, favourites, history, unit toggle, cloud export, weather-reactive theme) | section 4 |
 | Input validation | `validation.py`, applied on every route | `tests/test_validation.py` |
 | Exception handling | Typed errors, retries, 4xx/5xx mapping | `app/errors.py`, `tests/test_weather_service.py` |
 | Source + report | this repository | `README.md`, `REPORT.md` |
@@ -52,12 +54,42 @@ validation, exception handling, automated tests and container-based deployment.
    source instead of in the browser.
 8. **Cloud export** — a snapshot of the forecast is serialised to JSON or CSV, uploaded to
    Cloud Storage, listed in the UI, downloadable through a streaming route, and deletable.
+9. **Weather-reactive interface** — the whole colour system follows the selected city's
+   current WMO weather code and day/night flag (section 5).
 
-## 5. Architecture
+## 5. Interface and visual design
+
+The UI is a flat, single-palette design: solid fills, 1 px borders, no gradients and no glow
+effects. Every colour is a CSS custom property, so the page can be repainted by changing one
+attribute on `<body>` rather than editing components.
+
+When a forecast arrives, the browser maps the current WMO code and `is_day` flag to one of
+nine weather families and sets `data-sky` on the body. Panels, borders, muted text, focus
+rings and the chart are all derived from that family's background, text and accent tokens.
+
+| Weather family | Codes | Background | Accent |
+| --- | --- | --- | --- |
+| Clear (day) | 0 | `#171208` | `#f3b94a` |
+| Partly cloudy (day) | 1–2 | `#11151a` | `#e6c67a` |
+| Overcast | 3 | `#14171b` | `#c2cad4` |
+| Fog | 45, 48 | `#14181a` | `#b8cac7` |
+| Drizzle | 51–57, 77 | `#0d141b` | `#8ec8e6` |
+| Rain | 61–67, 80–82 | `#0a1119` | `#6fb3e0` |
+| Snow | 71–75, 85–86 | `#101820` | `#cfe4f4` |
+| Thunderstorm | 95–99 | `#0c0a14` | `#b3a1f0` |
+| Clear night | 0–2 at night | `#080b16` | `#9db4ff` |
+
+Panel tints, borders, secondary text and the precipitation bars are computed from those three
+tokens with `color-mix`, which keeps contrast consistent across themes. The chart re-reads the
+same tokens on every render, and the browser `theme-color` meta tag is updated too, so mobile
+browser chrome matches the page. Switching cities cross-fades the colours over half a second;
+the transition is disabled for visitors who prefer reduced motion.
+
+## 6. Architecture
 
 ```
 Browser
-  │  HTML/CSS/Bootstrap + Chart.js
+  │  HTML/CSS/Bootstrap + Chart.js; CSS variables for the sky palette
   ▼
 Flask (gunicorn) on Cloud Run
   ├── WeatherService ──► Open-Meteo geocoding + forecast (5-minute TTL cache)
@@ -79,8 +111,10 @@ Flask (gunicorn) on Cloud Run
 - *Cache before retry.* Identical coordinates and units are served from a five-minute
   in-process cache. This protects the upstream free API and keeps the UI instant while
   navigating between saved cities.
+- *Tokens instead of overrides.* The theme layer only changes variables; no component knows
+  which weather is active, so new components inherit the correct palette automatically.
 
-## 6. Google Cloud integration
+## 7. Google Cloud integration
 
 | Service | Role | Configuration |
 | --- | --- | --- |
@@ -89,17 +123,24 @@ Flask (gunicorn) on Cloud Run
 | **Cloud Run** | Hosts the container | 512 MiB, 1 vCPU, scales 0 → 3, public HTTPS, `/health` probe |
 | **Cloud Build / Artifact Registry** | Container build for `gcloud run deploy --source .` | Enabled by the bootstrap script |
 
+**Health endpoint.** `GET /health` checks both dependencies and returns
+`{"status":"ok|degraded","checks":{"firestore":…,"cloud_storage":…},"project":…}`. The
+storage probe lists a single object, because the runtime service account intentionally holds
+only object permissions on the bucket and cannot read bucket metadata. Cloud Run reserves
+front-end paths ending in `z`, so the canonical route is `/health` (`/healthz/` also works).
+
 **Least privilege.** The runtime uses a dedicated `weather-app` service account with only
 `roles/datastore.user` on the project and `roles/storage.objectAdmin` on the exports bucket.
 The app never uses the default compute service account.
 
 **One-command provisioning.** `scripts/bootstrap_gcp.sh PROJECT_ID REGION` enables APIs,
 creates the Firestore database, the bucket with its lifecycle rule, the service account and
-its IAM bindings, then deploys. `scripts/deploy.sh` performs subsequent code-only releases.
-The cookie signing key is generated once into a gitignored `.env.deploy`, so redeploying does
-not orphan a visitor's saved cities.
+its IAM bindings, grants the build identities required by source deploys, then releases the
+service. `scripts/deploy.sh` performs subsequent code-only releases. The cookie signing key
+is generated once into a gitignored `.env.deploy`, so redeploying does not orphan a visitor's
+saved cities.
 
-## 7. Validation and exception handling
+## 8. Validation and exception handling
 
 Validation is centralised and applied at the HTTP boundary:
 
@@ -117,10 +158,10 @@ its stack. Unexpected exceptions are caught globally and rendered as JSON for `/
 an HTML error page for routes. History writes are best-effort: a history failure never blocks
 the forecast the user asked for.
 
-## 8. Testing
+## 9. Testing
 
-`pytest` runs 40+ assertions without any cloud access. Test doubles are injected through the
-app factory, while validation, the HTTP client, serialisation and routing remain the real
+`pytest` runs **72 tests** without any cloud access. Test doubles are injected through the app
+factory, while validation, the HTTP client, serialisation and routing remain the real
 production code.
 
 | Area | Cases |
@@ -128,18 +169,24 @@ production code.
 | Validation | whitespace, length, markup, newlines, coordinate bounds, NaN/infinity, units, formats, ids |
 | Weather service | geocoding normalisation, 24-hour slicing, imperial parameters, cache hit/miss, timeout retry, 5xx retry, HTTP error, connection error, malformed JSON |
 | API | dashboard render, health, geocode, forecast, favourites CRUD + limit + isolation, history trimming, export JSON/CSV round-trip, delete, 404/400 envelopes |
+| Storage | health probe uses object listing, degraded probe when the call is rejected |
 | Error handling | degraded health check, HTML vs JSON 404 |
+
+The weather-reactive palette was verified in a real browser against drizzle, clear-sky and
+night payloads: no console errors, correct `data-sky` value, and readable contrast in every
+family.
 
 ![Live dashboard](docs/dashboard.jpg)
 
-*Figure 1 — The deployed dashboard: live current conditions, the 24-hour chart, the 7-day
-forecast, a saved city in Firestore and a JSON export written to Cloud Storage.*
+*Figure 1 — The deployed dashboard showing Sydney on a clear-sky day: the warm background and
+gold accent are the `clear` palette, and the chart uses the same tokens. The panel also shows
+two saved cities in Firestore and a JSON export written to Cloud Storage.*
 
 The exported object can be inspected in the Cloud Storage console under
 `exports/<owner-hash>/`. A console screenshot of the bucket can be added for the
 presentation if the marker requires one.
 
-## 9. Deployment
+## 10. Deployment
 
 ```bash
 # once, after creating the project and linking billing
@@ -156,14 +203,14 @@ gcloud auth application-default login
 Registry and releases a new revision. Environment variables are injected by the script; no
 secrets exist in the repository.
 
-## 10. Cost
+## 11. Cost
 
 The demo fits comfortably in free tiers: Cloud Run scales to zero and bills per request,
 Firestore's free quota covers daily reads/writes many times over, and exports are a few
 kilobytes against a 5 GB free Storage allowance. No paid API key is required because
 Open-Meteo is free for non-commercial use.
 
-## 11. Limitations and future work
+## 12. Limitations and future work
 
 - Ownership is per browser, not per account. Adding Google Sign-In would let favourites
   follow a user across devices (and would be the natural next GCP integration).
@@ -171,17 +218,21 @@ Open-Meteo is free for non-commercial use.
   Memorystore/Redis cache would help at higher traffic.
 - Firestore writes for favourites are not transactional; a double-click could theoretically
   race the duplicate check. A transaction or a composite unique key would close that gap.
+- The sky palette is driven by the current condition. Interpolating between families for
+  hourly changes, or layering a city photograph behind the hero card, are natural next steps
+  for the visual layer.
 - Forecast accuracy and coverage are inherited from Open-Meteo.
 
-## 12. Conclusion
+## 13. Conclusion
 
 Skyline Weather satisfies every course requirement and goes beyond the minimum: two Google
-Cloud services instead of one, eight features instead of three, centralised validation,
-typed exception handling, an automated test suite, least-privilege IAM, and reproducible
-one-command deployment. The result is a small but complete example of a Python application
-that is designed for the cloud rather than adapted to it afterwards.
+Cloud services instead of one, nine features instead of three, centralised validation, typed
+exception handling, a 72-test suite, least-privilege IAM, reproducible one-command deployment,
+and an interface that treats the weather itself as a design input. The result is a small but
+complete example of a Python application that is designed for the cloud rather than adapted
+to it afterwards.
 
-## 13. References
+## 14. References
 
 1. Open-Meteo API documentation — <https://open-meteo.com/en/docs>
 2. Cloud Run documentation — <https://cloud.google.com/run/docs>

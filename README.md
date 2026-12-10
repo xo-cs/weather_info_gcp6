@@ -5,7 +5,9 @@ A cloud-native weather application for the **Google Cloud Programming 6** projec
 
 Live conditions, a 24-hour trend chart and a 7-day outlook from
 [Open-Meteo](https://open-meteo.com/), deployed on **Cloud Run**, with saved cities and
-search history in **Firestore** and forecast exports in **Cloud Storage**.
+search history in **Firestore** and forecast exports in **Cloud Storage**. The interface
+itself follows the selected city's sky: the flat colour palette turns warm and gold for a
+clear day, blue-grey for rain, and indigo at night.
 
 ![Skyline Weather dashboard](docs/dashboard.jpg)
 
@@ -21,7 +23,7 @@ search history in **Firestore** and forecast exports in **Cloud Storage**.
 | Python as the primary language | Flask app, 100% Python backend |
 | At least one Google Cloud service | **Firestore** (state) + **Cloud Storage** (exports) + **Cloud Run** (runtime) |
 | Simple web interface | Bootstrap 5 + custom CSS + vanilla JS, Chart.js |
-| At least three functional features | Eight (see below) |
+| At least three functional features | Nine (see below) |
 | Input validation | `app/services/validation.py`, enforced on every route |
 | Exception handling | Typed errors in `app/errors.py`, upstream retries, graceful 503s |
 | Source code + short report | this repository + `REPORT.md` |
@@ -36,6 +38,8 @@ search history in **Firestore** and forecast exports in **Cloud Storage**.
 6. Recent search history (Firestore, capped at 10)
 7. °C / °F toggle with server-side unit conversion
 8. Export the current forecast to Cloud Storage as JSON or CSV, then list/download/delete it
+9. Weather-reactive theme: the whole flat palette follows the city's current condition and
+   day/night state (clear, partly cloudy, overcast, fog, drizzle, rain, snow, thunder, night)
 
 ---
 
