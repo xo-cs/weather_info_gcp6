@@ -1,7 +1,7 @@
 # Skyline Weather
 
 A cloud-native weather application for the **Google Cloud Programming 6** project list
-(item 6: *Weather Information Application — display weather data from a public API*).
+(item 6: *Weather Information Application: display weather data from a public API*).
 
 Live conditions, a 24-hour trend chart and a 7-day outlook from
 [Open-Meteo](https://open-meteo.com/), deployed on **Cloud Run**, with saved cities and
@@ -13,6 +13,7 @@ clear day, blue-grey for rain, and indigo at night.
 
 **Live demo:** <https://weather-info-325944453813.us-central1.run.app>
 **Health:** <https://weather-info-325944453813.us-central1.run.app/health>
+**Report:** [REPORT.pdf](REPORT.pdf) ([Markdown source](REPORT.md))
 
 ---
 
@@ -26,7 +27,7 @@ clear day, blue-grey for rain, and indigo at night.
 | At least three functional features | Nine (see below) |
 | Input validation | `app/services/validation.py`, enforced on every route |
 | Exception handling | Typed errors in `app/errors.py`, upstream retries, graceful 503s |
-| Source code + short report | this repository + `REPORT.md` |
+| Source code + short report | this repository, `REPORT.md` and `REPORT.pdf` |
 
 **Functional features**
 
@@ -78,7 +79,7 @@ browsers cannot read each other's data and the raw cookie is never persisted.
 
 - Python **3.12+** (3.13 works) and `pip`
 - A Google Cloud project with **billing enabled**
-- `gcloud` CLI ([install](https://cloud.google.com/sdk/docs/install)) — `brew install --cask google-cloud-sdk`
+- `gcloud` CLI ([install](https://cloud.google.com/sdk/docs/install)), for example `brew install --cask google-cloud-sdk`
 - Docker (optional, for local containers)
 
 ### Create the project (one time, ~5 minutes)
@@ -93,7 +94,7 @@ gcloud auth login
 gcloud auth application-default login
 ```
 
-Everything else — APIs, Firestore, bucket, service account, deploy — is automated.
+Everything else (APIs, Firestore, bucket, service account, deploy) is automated.
 
 ---
 
@@ -125,7 +126,7 @@ Redeploy after code changes:
 ## 5. Run locally
 
 Local development talks to the **real** Firestore and bucket through Application Default
-Credentials — no mock backend.
+Credentials only, no mock backend.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -162,9 +163,9 @@ docker run --rm -p 8080:8080 \
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `GOOGLE_CLOUD_PROJECT` | yes | — | Project for Firestore + Storage |
-| `EXPORT_BUCKET` | yes | — | Bucket name for exports |
-| `SECRET_KEY` | yes | — | Signs the owner cookie hash |
+| `GOOGLE_CLOUD_PROJECT` | yes | n/a | Project for Firestore + Storage |
+| `EXPORT_BUCKET` | yes | n/a | Bucket name for exports |
+| `SECRET_KEY` | yes | n/a | Signs the owner cookie hash |
 | `WEATHER_CACHE_TTL` | no | `300` | Forecast cache seconds |
 | `WEATHER_HTTP_TIMEOUT` | no | `6` | Open-Meteo timeout (connect capped at 5 s) |
 | `MAX_FAVORITES` | no | `10` | Saved cities per browser |
@@ -252,10 +253,14 @@ app/
   templates/               base, index, error
   static/                  CSS, JS, favicon
 tests/                     pytest suite
-scripts/                   bootstrap_gcp.sh, deploy.sh, dev.sh
+scripts/                   bootstrap_gcp.sh, deploy.sh, dev.sh, build_report.sh
 Dockerfile, wsgi.py        Cloud Run runtime
-REPORT.md                  short project report
+REPORT.md, REPORT.pdf      project report (Markdown source and PDF)
+docs/report.css            print stylesheet used to build the PDF
 ```
+
+Rebuild the PDF after editing `REPORT.md` with `./scripts/build_report.sh` (needs pandoc and
+Google Chrome).
 
 ---
 

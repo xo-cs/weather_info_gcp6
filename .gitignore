@@ -28,3 +28,6 @@ htmlcov/
 
 # Local GCP emulator data
 .firestore-emulator/
+
+# Report build artifact
+.report-build.html
