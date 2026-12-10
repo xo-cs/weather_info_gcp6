@@ -11,8 +11,7 @@ clear day, blue-grey for rain, and indigo at night.
 
 ![Skyline Weather dashboard](docs/dashboard.jpg)
 
-**Live demo:** <https://weather-info-325944453813.us-central1.run.app>
-**Health:** <https://weather-info-325944453813.us-central1.run.app/health>
+**Status:** the Cloud Run deployment used for the course demo has been shut down.
 **Report:** [REPORT.pdf](REPORT.pdf) ([Markdown source](REPORT.md))
 **Presentation:** [PRESENTATION.pdf](PRESENTATION.pdf) (7 slides)
 

@@ -7,7 +7,6 @@
 | **Author** | Khurshid Ortikov |
 | **Date** | December 2026 |
 | **Repository** | <https://github.com/xo-cs/weather_info_gcp6> |
-| **Live application** | <https://weather-info-325944453813.us-central1.run.app> |
 
 ## Contents
 
@@ -59,8 +58,9 @@ Google Cloud services so that there is no server to maintain.
 
 The deliverable is a deployable web application with eight user-facing features plus a
 weather-reactive theme, a 72-test suite, a container image, one-command provisioning and
-release scripts, a README and this report. The application is deployed publicly on Cloud Run
-and the work was verified against the live URL, not only in a local environment.
+release scripts, a README and this report. The application was deployed publicly on Cloud Run
+for the course demo, and the work was verified against that deployment, not only in a local
+environment.
 
 ## 2. Requirements
 
@@ -276,7 +276,7 @@ The deployed application was exercised end to end: page load, geocoding, forecas
 removing a city, creating a JSON export, downloading it, deleting it, and confirming that a
 second browser cannot see the first browser's data. The weather-reactive theme was checked in
 a real browser against clear, drizzle and night payloads, with no console errors and readable
-contrast in every family. The live health endpoint reports both dependencies as available.
+contrast in every family. The live health endpoint reported both dependencies as available.
 
 ### 5.4 Results
 

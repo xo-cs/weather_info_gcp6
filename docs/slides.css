@@ -554,28 +554,26 @@ h2 {
   letter-spacing: -0.035em;
 }
 
-.qr {
+.close-side {
   flex: 0 0 auto;
+  min-width: 280px;
+}
+
+.close-side ul {
   margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #d8d8d8;
+  font-size: 21px;
+  line-height: 1.5;
 }
 
-.qr img {
-  display: block;
-  width: 196px;
-  height: 196px;
-  padding: 10px;
-  background: var(--paper);
+.close-side li {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
 }
 
-.qr figcaption {
-  margin-top: 12px;
-  color: #9a9a9a;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  text-align: center;
-}
+.close-side li:last-child { border-bottom: 0; }
 
 .repo {
   margin: 26px 0 0;

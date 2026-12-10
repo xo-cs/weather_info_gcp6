@@ -35,7 +35,7 @@
   </div>
 
   <div class="cover-foot">
-    <div><span>Live</span><strong>weather-info-325944453813.us-central1.run.app</strong></div>
+    <div><span>Stack</span><strong>Cloud Run &middot; Firestore &middot; Storage</strong></div>
     <div><span>Code</span><strong>github.com/xo-cs/weather_info_gcp6</strong></div>
     <div><span>Author</span><strong>Khurshid Ortikov</strong></div>
   </div>
@@ -178,16 +178,14 @@
     </div>
 
     <figure class="health">
-      <figcaption>Live health check</figcaption>
-      <pre><code>$ curl .../health
-{
-  "status": "ok",
-  "project": "weather-info-gcp6",
-  "checks": {
-    "firestore": "ok",
-    "cloud_storage": "ok"
-  }
-}</code></pre>
+      <figcaption>Release gate</figcaption>
+      <pre><code>$ pytest -q
+72 passed
+
+$ ruff check .
+All checks passed
+
+$ node --check app/static/js/app.js</code></pre>
     </figure>
   </div>
 
@@ -200,14 +198,18 @@
 
   <div class="close-main">
     <div class="close-text">
-      <p class="lede">Live now</p>
-      <h2>weather-info-325944453813<br>.us-central1.run.app</h2>
+      <p class="lede">Project complete</p>
+      <h2>Thank you.</h2>
       <p class="repo">github.com/xo-cs/weather_info_gcp6</p>
     </div>
-    <figure class="qr">
-      <img src="qr-live.png" alt="QR code linking to the live application">
-      <figcaption>Scan to open</figcaption>
-    </figure>
+    <div class="close-side">
+      <p class="lede">Built with</p>
+      <ul>
+        <li>Cloud Run</li>
+        <li>Firestore</li>
+        <li>Cloud Storage</li>
+      </ul>
+    </div>
   </div>
 
   <div class="close-foot">
