@@ -338,32 +338,47 @@ h2 {
 .sky {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 14px 16px;
-  border: 1px solid var(--ink);
+  padding: 0;
+  border: 1px solid #2b2b2b;
+  background: var(--sky-bg);
+  color: var(--sky-text);
   font-size: 19px;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+  overflow: hidden;
+}
+
+.sky span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
 }
 
 .sky em {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--sky-accent);
+  color: var(--sky-accent-ink);
   font-style: normal;
-  font-size: 9.5px;
-  font-weight: 500;
+  font-size: 10px;
+  font-weight: 600;
   letter-spacing: 0.14em;
-  opacity: 0.65;
 }
 
-.s1 { background: #ffffff; color: #000; }
-.s2 { background: #ececec; color: #000; }
-.s3 { background: #dcdcdc; color: #000; }
-.s4 { background: #c9c9c9; color: #000; }
-.s5 { background: #b4b4b4; color: #000; }
-.s6 { background: #8f8f8f; color: #fff; }
-.s7 { background: #6a6a6a; color: #fff; }
-.s8 { background: #454545; color: #fff; }
-.s9 { background: #111111; color: #fff; }
+.sky.clear { --sky-bg: #171208; --sky-text: #f7eed9; --sky-accent: #f3b94a; --sky-accent-ink: #1c1405; }
+.sky.partly { --sky-bg: #11151a; --sky-text: #edf1f6; --sky-accent: #e6c67a; --sky-accent-ink: #171207; }
+.sky.overcast { --sky-bg: #14171b; --sky-text: #e8ebef; --sky-accent: #c2cad4; --sky-accent-ink: #101317; }
+.sky.fog { --sky-bg: #14181a; --sky-text: #e6ecec; --sky-accent: #b8cac7; --sky-accent-ink: #0f1413; }
+.sky.drizzle { --sky-bg: #0d141b; --sky-text: #e6eef6; --sky-accent: #8ec8e6; --sky-accent-ink: #071219; }
+.sky.rain { --sky-bg: #0a1119; --sky-text: #e3edf7; --sky-accent: #6fb3e0; --sky-accent-ink: #04101a; }
+.sky.snow { --sky-bg: #101820; --sky-text: #eef5fb; --sky-accent: #cfe4f4; --sky-accent-ink: #0c151c; }
+.sky.thunder { --sky-bg: #0c0a14; --sky-text: #ebe7f7; --sky-accent: #b3a1f0; --sky-accent-ink: #110c1d; }
+.sky.night { --sky-bg: #080b16; --sky-text: #e5eafb; --sky-accent: #9db4ff; --sky-accent-ink: #070a14; }
 
 /* ------------------------------------------------------------------ stats */
 .stats {
@@ -490,8 +505,9 @@ h2 {
 .close-main {
   flex: 1;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 56px;
 }
 
 .close .lede {
@@ -505,9 +521,32 @@ h2 {
 
 .close h2 {
   margin: 0;
-  font-size: 62px;
+  font-size: 54px;
   line-height: 1.02;
   letter-spacing: -0.035em;
+}
+
+.qr {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.qr img {
+  display: block;
+  width: 196px;
+  height: 196px;
+  padding: 10px;
+  background: var(--paper);
+}
+
+.qr figcaption {
+  margin-top: 12px;
+  color: #9a9a9a;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
 }
 
 .repo {
