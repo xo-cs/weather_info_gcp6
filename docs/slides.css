@@ -326,6 +326,34 @@ h2 {
   font-size: 17.5px;
 }
 
+/* Console evidence variant: real screenshots instead of line icons. */
+.services.console { gap: 26px; margin-top: 42px; }
+
+.services.console article { padding-top: 16px; }
+
+.services.console img {
+  display: block;
+  width: 100%;
+  height: 202px;
+  object-fit: cover;
+  object-position: top left;
+  border: 1px solid var(--line);
+  background: #f2f2f2;
+}
+
+.services.console h3 {
+  margin: 15px 0 5px;
+  font-size: 25px;
+}
+
+.services.console .facts {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+
 /* ------------------------------------------------------------------- skies */
 .skies {
   display: grid;
