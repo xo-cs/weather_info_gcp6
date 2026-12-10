@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Skyline Weather: Presentation</title>
+  <link rel="stylesheet" href="slides.css">
+</head>
+<body>
+
+<!-- 1. Cover -->
+<section class="slide inverse cover">
+  <div class="top">
+    <span>Google Cloud Programming 6</span>
+    <span>2026</span>
+  </div>
+
+  <div class="cover-main">
+    <div class="cover-type">
+      <h1>Skyline<br>Weather</h1>
+      <p class="lede">A weather app that wears the city's sky.</p>
+    </div>
+    <svg class="sun" viewBox="0 0 260 260" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="2" fill="none">
+        <circle cx="130" cy="130" r="54"/>
+        <line x1="130" y1="18" x2="130" y2="42"/>
+        <line x1="130" y1="218" x2="130" y2="242"/>
+        <line x1="18" y1="130" x2="42" y2="130"/>
+        <line x1="218" y1="130" x2="242" y2="130"/>
+        <line x1="51" y1="51" x2="68" y2="68"/>
+        <line x1="192" y1="192" x2="209" y2="209"/>
+        <line x1="209" y1="51" x2="192" y2="68"/>
+        <line x1="68" y1="192" x2="51" y2="209"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="cover-foot">
+    <div><span>Live</span><strong>weather-info-325944453813.us-central1.run.app</strong></div>
+    <div><span>Code</span><strong>github.com/xo-cs/weather_info_gcp6</strong></div>
+    <div><span>Author</span><strong>Khurshid Ortikov</strong></div>
+  </div>
+</section>
+
+<!-- 2. What it does -->
+<section class="slide">
+  <div class="top"><span>Overview</span><span>02 / 07</span></div>
+
+  <div class="overview">
+    <div class="overview-copy">
+      <h2>Search once.<br>See the sky.</h2>
+      <ul class="features">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span>Geocode search</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-8 4 5"/></svg>
+          <span>24-hour chart</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+          <span>7-day forecast</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.7l5.4-.8L12 4z"/></svg>
+          <span>Saved cities</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M5 17v3h14v-3"/></svg>
+          <span>JSON and CSV exports</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>
+          <span>Nine sky palettes</span>
+        </li>
+      </ul>
+    </div>
+
+    <figure class="shot">
+      <img src="slides-card.png" alt="Current conditions card for Daejeon">
+      <figcaption>Current conditions, live</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 3. Architecture -->
+<section class="slide">
+  <div class="top"><span>Architecture</span><span>03 / 07</span></div>
+  <h2>One request,<br>three services.</h2>
+
+  <div class="arch">
+    <div class="node">
+      <span class="tag">Client</span>
+      <strong>Browser</strong>
+    </div>
+    <div class="arrow" aria-hidden="true">&#8594;</div>
+    <div class="node node-main">
+      <span class="tag">Flask on Cloud Run</span>
+      <strong>API + templates</strong>
+    </div>
+    <div class="arrow" aria-hidden="true">&#8594;</div>
+    <div class="stack">
+      <div class="node"><span class="tag">Weather</span><strong>Open-Meteo</strong><em class="sub">geocode + forecast, 5-min cache</em></div>
+      <div class="node"><span class="tag">State</span><strong>Firestore</strong><em class="sub">saved cities, history, exports</em></div>
+      <div class="node"><span class="tag">Files</span><strong>Cloud Storage</strong><em class="sub">private bucket, 30-day objects</em></div>
+    </div>
+  </div>
+
+  <p class="note">One code path. No mock backend. The same container runs locally and on Cloud Run.</p>
+</section>
+
+<!-- 4. Google Cloud -->
+<section class="slide">
+  <div class="top"><span>Google Cloud</span><span>04 / 07</span></div>
+  <h2>Three services,<br>least privilege.</h2>
+
+  <div class="services">
+    <article>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 24h22M8 24c0-6 4-9 8-9s8 3 8 9"/><path d="M16 4v6"/></svg>
+      <h3>Cloud Run</h3>
+      <p class="role">Serverless HTTP</p>
+      <ul>
+        <li>0 to 3 instances</li>
+        <li>Public HTTPS</li>
+        <li>/health probe</li>
+      </ul>
+    </article>
+    <article>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="8" rx="9" ry="3.5"/><path d="M7 8v8c0 2 4 3.5 9 3.5s9-1.5 9-3.5V8"/><path d="M7 16v8c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-8"/></svg>
+      <h3>Firestore</h3>
+      <p class="role">Document store</p>
+      <ul>
+        <li>Saved cities</li>
+        <li>Search history</li>
+        <li>Export records</li>
+      </ul>
+    </article>
+    <article>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11h16l-2 15H10L8 11z"/><path d="M12 11a4 4 0 0 1 8 0"/></svg>
+      <h3>Cloud Storage</h3>
+      <p class="role">Object store</p>
+      <ul>
+        <li>Private bucket</li>
+        <li>30-day lifecycle</li>
+        <li>Streamed downloads</li>
+      </ul>
+    </article>
+  </div>
+
+  <p class="note">Runtime account: datastore.user + storage.objectAdmin on one bucket.</p>
+</section>
+
+<!-- 5. Nine skies -->
+<section class="slide">
+  <div class="top"><span>Design</span><span>05 / 07</span></div>
+  <h2>Nine skies.<br>One layout.</h2>
+
+  <div class="skies">
+    <div class="sky s1"><span>Clear</span><em>0</em></div>
+    <div class="sky s2"><span>Snow</span><em>71-86</em></div>
+    <div class="sky s3"><span>Partly</span><em>1-2</em></div>
+    <div class="sky s4"><span>Fog</span><em>45, 48</em></div>
+    <div class="sky s5"><span>Overcast</span><em>3</em></div>
+    <div class="sky s6"><span>Drizzle</span><em>51-57</em></div>
+    <div class="sky s7"><span>Rain</span><em>61-82</em></div>
+    <div class="sky s8"><span>Thunder</span><em>95-99</em></div>
+    <div class="sky s9"><span>Night</span><em>after dark</em></div>
+  </div>
+
+  <p class="note">WMO code plus day or night selects the palette. Tokens repaint every panel and chart.</p>
+</section>
+
+<!-- 6. Quality and delivery -->
+<section class="slide">
+  <div class="top"><span>Quality</span><span>06 / 07</span></div>
+
+  <div class="stats">
+    <div><strong>72</strong><span>tests passing</span></div>
+    <div><strong>9</strong><span>features</span></div>
+    <div><strong>3</strong><span>Google Cloud services</span></div>
+    <div><strong>1</strong><span>command to deploy</span></div>
+  </div>
+
+  <div class="delivery">
+    <div class="pipeline">
+      <div class="node"><span class="tag">Script</span><strong>deploy.sh</strong></div>
+      <div class="v-arrow" aria-hidden="true"></div>
+      <div class="node"><span class="tag">Build</span><strong>Cloud Build</strong></div>
+      <div class="v-arrow" aria-hidden="true"></div>
+      <div class="node"><span class="tag">Image</span><strong>Artifact Registry</strong></div>
+      <div class="v-arrow" aria-hidden="true"></div>
+      <div class="node"><span class="tag">Release</span><strong>Cloud Run</strong></div>
+    </div>
+
+    <figure class="health">
+      <figcaption>Live health check</figcaption>
+      <pre><code>$ curl .../health
+{
+  "status": "ok",
+  "project": "weather-info-gcp6",
+  "checks": {
+    "firestore": "ok",
+    "cloud_storage": "ok"
+  }
+}</code></pre>
+    </figure>
+  </div>
+
+  <p class="note">pytest, ruff and node --check gate every release.</p>
+</section>
+
+<!-- 7. Close -->
+<section class="slide inverse close">
+  <div class="top"><span>Skyline Weather</span><span>07 / 07</span></div>
+
+  <div class="close-main">
+    <p class="lede">Live now</p>
+    <h2>weather-info-325944453813<br>.us-central1.run.app</h2>
+    <p class="repo">github.com/xo-cs/weather_info_gcp6</p>
+  </div>
+
+  <div class="close-foot">
+    <span>Khurshid Ortikov</span>
+    <span>Google Cloud Programming 6</span>
+  </div>
+</section>
+
+</body>
+</html>

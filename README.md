@@ -14,6 +14,7 @@ clear day, blue-grey for rain, and indigo at night.
 **Live demo:** <https://weather-info-325944453813.us-central1.run.app>
 **Health:** <https://weather-info-325944453813.us-central1.run.app/health>
 **Report:** [REPORT.pdf](REPORT.pdf) ([Markdown source](REPORT.md))
+**Presentation:** [PRESENTATION.pdf](PRESENTATION.pdf) (7 slides)
 
 ---
 
@@ -253,14 +254,16 @@ app/
   templates/               base, index, error
   static/                  CSS, JS, favicon
 tests/                     pytest suite
-scripts/                   bootstrap_gcp.sh, deploy.sh, dev.sh, build_report.sh
+scripts/                   bootstrap_gcp.sh, deploy.sh, dev.sh, build_report.sh, build_slides.sh
 Dockerfile, wsgi.py        Cloud Run runtime
 REPORT.md, REPORT.pdf      project report (Markdown source and PDF)
 docs/report.css            print stylesheet used to build the PDF
+docs/slides.html, slides.css   slide deck source for PRESENTATION.pdf
 ```
 
 Rebuild the PDF after editing `REPORT.md` with `./scripts/build_report.sh` (needs pandoc and
-Google Chrome).
+Google Chrome). Rebuild the deck with `./scripts/build_slides.sh` after editing
+`docs/slides.html`.
 
 ---
 
